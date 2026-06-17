@@ -7,6 +7,7 @@ join_all_gtfs_tables <- function(g) {
     select(agency_id, stop_id, trip_id, service_id,
            monday, tuesday, wednesday, thursday, friday,
            route_id, trip_headsign, direction_id,
+           route_short_name,
            arrival_time, stop_sequence,
            route_type, stop_lat, stop_lon) %>%
     arrange(agency_id, trip_id, service_id,
@@ -117,12 +118,18 @@ filter_by_time <- function(rt_df, start_filter,end_filter) {
                         start_filter),collapse=" ")
   time_end <- paste(c(format(Sys.Date(), "%Y-%m-%d"),
                       end_filter),collapse=" ")
+  muni_light_rail_route <- rep(FALSE, nrow(rt_df))
+  if ("route_short_name" %in% names(rt_df)) {
+    muni_light_rail_route <- rt_df$agency_id %in% c("SF", "SFMTA")
+    muni_light_rail_route <- muni_light_rail_route & rt_df$route_short_name %in% c("J", "K", "L", "M", "N", "T")
+  }
   rt_df_out <- subset(rt_df, rt_df$monday == 1
                            & rt_df$tuesday == 1
                            & rt_df$wednesday == 1
                            & rt_df$thursday == 1
                            & rt_df$friday == 1
                            & rt_df$route_type == 3
+                           & !muni_light_rail_route
                            & rt_df$arrival_time >time_start
                            & rt_df$arrival_time < time_end)
   return(rt_df_out)
@@ -278,6 +285,7 @@ join_all_gtfs_tables <- function(g) {
     select(agency_id, stop_id, trip_id, service_id,
            monday, tuesday, wednesday, thursday, friday,
            route_id, trip_headsign, direction_id,
+           route_short_name,
            arrival_time, stop_sequence,
            route_type, stop_lat, stop_lon) %>%
     arrange(agency_id, trip_id, service_id,
@@ -388,12 +396,18 @@ filter_by_time <- function(rt_df, start_filter,end_filter) {
                         start_filter),collapse=" ")
   time_end <- paste(c(format(Sys.Date(), "%Y-%m-%d"),
                       end_filter),collapse=" ")
+  muni_light_rail_route <- rep(FALSE, nrow(rt_df))
+  if ("route_short_name" %in% names(rt_df)) {
+    muni_light_rail_route <- rt_df$agency_id %in% c("SF", "SFMTA")
+    muni_light_rail_route <- muni_light_rail_route & rt_df$route_short_name %in% c("J", "K", "L", "M", "N", "T")
+  }
   rt_df_out <- subset(rt_df, rt_df$monday == 1
                            & rt_df$tuesday == 1
                            & rt_df$wednesday == 1
                            & rt_df$thursday == 1
                            & rt_df$friday == 1
                            & rt_df$route_type == 3
+                           & !muni_light_rail_route
                            & rt_df$arrival_time >time_start
                            & rt_df$arrival_time < time_end)
   return(rt_df_out)
